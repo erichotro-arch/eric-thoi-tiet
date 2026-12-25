@@ -1,1 +1,195 @@
 
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="ERIC THỜI TIẾT 2.0 - Dự báo thời tiết các tỉnh thành Việt Nam">
+<title>ERIC THỜI TIẾT 2.0</title>
+<style>
+:root{--bg:#080808;--panel:#151515;--panel2:#201b11;--gold:#d8ad4d;--gold2:#f4dc9d;--muted:#aaa49a;--line:#403522;--white:#f8f5ed;--green:#9dd7a6;--red:#ff9b86}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#382b13 0,#111 38%,#050505 78%);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit}
+.wrap{max-width:850px;margin:auto;padding:18px 15px 38px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 24px}
+.logo{font-size:25px;font-weight:950;letter-spacing:2px;color:var(--gold2);text-shadow:0 0 20px #d8ad4d35}
+.sub{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:2px}
+.version{border:1px solid var(--line);border-radius:30px;padding:7px 11px;color:var(--gold2);font-size:11px;white-space:nowrap}
+h1{font-size:25px;margin:0 0 5px}.intro{font-size:13px;color:var(--muted);margin:0 0 17px}
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input{flex:1;min-width:0;background:#171717;border:1px solid var(--line);border-radius:13px;color:white;padding:13px;font-size:15px;outline:none}
+.search input:focus{border-color:var(--gold)}
+.btn{border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:linear-gradient(135deg,#f4dc9d,#b8892e);color:#17120a;font-weight:800;font-size:13px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn.secondary{background:#211d14;color:var(--gold2);border-color:var(--line)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick{display:flex;gap:8px;overflow:auto;padding:12px 0 4px}
+.quick button{flex:0 0 auto;background:#171717;color:var(--gold2);border:1px solid var(--line);border-radius:30px;padding:8px 12px;font-size:12px}
+.status{text-align:center;min-height:22px;font-size:12px;color:var(--muted);padding:9px 0}
+.card{background:linear-gradient(145deg,rgba(34,29,20,.97),rgba(17,17,17,.98));border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0;box-shadow:0 12px 30px #0005}
+.current-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.location{font-size:14px;color:var(--gold2);font-weight:750}
+.updated{font-size:10px;color:var(--muted);margin-top:4px}
+.current{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 17px}
+.temp{font-size:64px;line-height:1;font-weight:800;letter-spacing:-3px}
+.desc{font-size:17px;font-weight:700;margin-top:8px}
+.feel{font-size:12px;color:var(--muted);margin-top:5px}
+.weather-icon{font-size:62px;filter:drop-shadow(0 5px 14px #d8ad4d25)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.metric{background:#ffffff08;border:1px solid #ffffff12;border-radius:13px;padding:12px}
+.metric .k{font-size:11px;color:var(--muted)}.metric .v{font-size:17px;font-weight:800;color:var(--gold2);margin-top:5px}
+.section-title{font-size:16px;font-weight:850;color:var(--gold2);margin:22px 2px 10px}
+.hourly{display:flex;gap:9px;overflow-x:auto;padding:2px 0 8px}
+.hour{flex:0 0 83px;text-align:center;background:#171717;border:1px solid var(--line);border-radius:13px;padding:12px 7px}
+.hour small{display:block;color:var(--muted);font-size:10px}.hour b{display:block;margin:8px 0;font-size:20px}.hour strong{font-size:16px}
+.daily .day{display:grid;grid-template-columns:1.1fr .8fr .55fr .7fr;align-items:center;gap:5px;padding:12px 2px;border-bottom:1px solid #ffffff12;font-size:12px}
+.day:last-child{border:0}.day small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.day .muted{color:var(--muted)}
+.sun{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.sun div{background:#ffffff08;border:1px solid #ffffff12;border-radius:13px;padding:12px;font-size:12px;color:var(--muted)}
+.sun b{display:block;color:var(--gold2);font-size:17px;margin-top:5px}
+.note{font-size:10px;line-height:1.5;color:#958d7e;margin:14px 2px}
+footer{text-align:center;color:#817969;font-size:11px;letter-spacing:1px;margin:25px 0 5px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}.actions{grid-template-columns:1fr 1fr}.temp{font-size:76px}}
+@media(max-width:390px){.daily .day{grid-template-columns:1fr .8fr .5fr .7fr;font-size:11px}.temp{font-size:55px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div><div class="logo">ERIC</div><div class="sub">THỜI TIẾT • ERIC LUXE</div></div><div class="version">PHIÊN BẢN 2.0</div></header>
+<h1>Thời tiết Việt Nam</h1>
+<p class="intro">Theo dõi thời tiết hiện tại và dự báo tại các tỉnh, thành phố.</p>
+<div class="search"><input id="place" value="Cần Thơ" aria-label="Nhập tỉnh hoặc thành phố" placeholder="Nhập tỉnh/thành phố..."><button class="btn" id="searchBtn">Tra cứu</button></div>
+<div class="actions"><button class="btn secondary" id="gpsBtn">◎ Vị trí hiện tại</button><button class="btn secondary" id="refreshBtn">↻ Làm mới dữ liệu</button></div>
+<div class="quick" aria-label="Địa điểm nhanh">
+<button data-city="Hà Nội">Hà Nội</button><button data-city="TP. Hồ Chí Minh">TP. Hồ Chí Minh</button><button data-city="Đà Lạt">Đà Lạt</button><button data-city="Cần Thơ">Cần Thơ</button><button data-city="Đà Nẵng">Đà Nẵng</button><button data-city="Nha Trang">Nha Trang</button>
+</div>
+<div class="status" id="status" role="status">Đang chuẩn bị dữ liệu thời tiết…</div>
+<section class="card" aria-live="polite">
+<div class="current-top"><div><div class="location" id="location">Cần Thơ, Việt Nam</div><div class="updated" id="updated">Đang tải dữ liệu…</div></div><div class="version">THỜI TIẾT HIỆN TẠI</div></div>
+<div class="current"><div><div class="temp" id="temp">--°</div><div class="desc" id="description">Đang tải thời tiết</div><div class="feel" id="feels">Cảm giác như --°C</div></div><div class="weather-icon" id="icon">🌤️</div></div>
+<div class="grid">
+<div class="metric"><div class="k">Độ ẩm</div><div class="v" id="humidity">--%</div></div>
+<div class="metric"><div class="k">Tốc độ gió</div><div class="v" id="wind">-- km/h</div></div>
+<div class="metric"><div class="k">Khả năng mưa</div><div class="v" id="rain">--%</div></div>
+<div class="metric"><div class="k">Lượng mưa</div><div class="v" id="rainmm">-- mm</div></div>
+<div class="metric"><div class="k">Chỉ số UV</div><div class="v" id="uv">--</div></div>
+<div class="metric"><div class="k">Hướng gió</div><div class="v" id="winddir">--</div></div>
+<div class="metric"><div class="k">Tầm nhìn</div><div class="v" id="visibility">-- km</div></div>
+<div class="metric"><div class="k">Ban ngày / đêm</div><div class="v" id="daynight">--</div></div>
+</div>
+<div class="sun"><div>🌅 Bình minh<b id="sunrise">--:--</b></div><div>🌇 Hoàng hôn<b id="sunset">--:--</b></div></div>
+</section>
+<div class="section-title">Dự báo 24 giờ tới</div><div class="hourly" id="hourly"><div class="hour">Đang tải…</div></div>
+<div class="section-title">Dự báo 7 ngày</div><section class="card daily" id="daily"><div class="muted">Đang tải dự báo…</div></section>
+<p class="note">Dữ liệu thời tiết: Open-Meteo. Tên địa phương GPS: OpenStreetMap Nominatim. Địa chỉ hiển thị là khu vực gần tọa độ nhất theo dữ liệu bản đồ, có thể chưa chính xác đến từng thửa đất. Dự báo có thể thay đổi theo điều kiện thực tế.</p>
+<footer>ERIC LUXE • ERIC THỜI TIẾT 2.1</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let currentPlace=null;
+const days=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
+function weatherText(code){
+ if(code===0)return ['Trời quang','☀️'];if([1,2].includes(code))return ['Ít mây','🌤️'];if(code===3)return ['Nhiều mây','☁️'];
+ if([45,48].includes(code))return ['Có sương mù','🌫️'];if([51,53,55,56,57].includes(code))return ['Mưa phùn','🌦️'];
+ if([61,63,65,66,67,80,81,82].includes(code))return ['Có mưa','🌧️'];if([71,73,75,77,85,86].includes(code))return ['Có tuyết','🌨️'];
+ if([95,96,99].includes(code))return ['Có dông','⛈️'];return ['Thời tiết thay đổi','🌥️'];
+}
+function timeOnly(s){return s?s.slice(11,16):'--:--'}
+function windDirection(deg){
+ const dirs=['Bắc','Đông Bắc','Đông','Đông Nam','Nam','Tây Nam','Tây','Tây Bắc'];
+ return dirs[Math.round((deg%360)/45)%8];
+}
+async function lookup(name){
+ $('status').textContent='Đang tìm địa điểm…';
+ const url='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(name)+'&count=10&language=vi&format=json';
+ const r=await fetch(url);if(!r.ok)throw Error('Không tìm được địa điểm.');const j=await r.json();
+ const found=(j.results||[]).find(x=>x.country_code==='VN')||(j.results||[])[0];
+ if(!found)throw Error('Không tìm thấy địa danh. Hãy thử nhập tên tỉnh hoặc thành phố.');
+ return {lat:found.latitude,lon:found.longitude,name:[found.name,found.admin1,found.country].filter(Boolean).join(', ')};
+}
+async function loadWeather(place){
+ currentPlace=place;$('status').textContent='Đang cập nhật dữ liệu…';$('searchBtn').disabled=true;$('refreshBtn').disabled=true;
+ try{
+  const q=new URLSearchParams({latitude:place.lat,longitude:place.lon,current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,showers,weather_code,wind_speed_10m,wind_direction_10m,visibility',hourly:'temperature_2m,precipitation_probability,weather_code,uv_index',daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max',timezone:'auto',forecast_days:'7'});
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?'+q);if(!r.ok)throw Error('Chưa lấy được dữ liệu thời tiết.');const d=await r.json();const c=d.current;
+  $('location').textContent=place.name;$('temp').textContent=Math.round(c.temperature_2m)+'°C';
+  const [desc,ico]=weatherText(c.weather_code);$('description').textContent=desc;$('icon').textContent=ico;
+  $('feels').textContent='Cảm giác như '+Math.round(c.apparent_temperature)+'°C';
+  $('humidity').textContent=c.relative_humidity_2m+'%';$('wind').textContent=Math.round(c.wind_speed_10m)+' km/h';
+  const idx=Math.max(0,d.hourly.time.findIndex(t=>t>=c.time));const prob=d.hourly.precipitation_probability[idx]??0;
+  $('rain').textContent=prob+'%';$('rainmm').textContent=(c.precipitation??0)+' mm';
+  $('uv').textContent=(d.hourly.uv_index[idx]??'--');$('winddir').textContent=windDirection(c.wind_direction_10m);
+  $('visibility').textContent=c.visibility==null?'--':(c.visibility/1000).toFixed(1)+' km';
+  $('daynight').textContent=c.is_day?'Ban ngày':'Ban đêm';
+  $('sunrise').textContent=timeOnly(d.daily.sunrise[0]);$('sunset').textContent=timeOnly(d.daily.sunset[0]);
+  $('hourly').innerHTML='';
+  for(let i=idx;i<Math.min(d.hourly.time.length,idx+24);i++){
+   const [tx,em]=weatherText(d.hourly.weather_code[i]);
+   const label=i===idx?'Hiện tại':timeOnly(d.hourly.time[i]);
+   $('hourly').insertAdjacentHTML('beforeend',`<div class="hour"><small>${label}</small><b>${em}</b><strong>${Math.round(d.hourly.temperature_2m[i])}°</strong><small>${d.hourly.precipitation_probability[i]??0}% mưa</small></div>`);
+  }
+  $('daily').innerHTML='';
+  d.daily.time.forEach((date,i)=>{
+   const dt=new Date(date+'T12:00:00');const [tx,em]=weatherText(d.daily.weather_code[i]);
+   $('daily').insertAdjacentHTML('beforeend',`<div class="day"><div><b>${i===0?'Hôm nay':days[dt.getDay()]}</b><small>${date.split('-').reverse().join('/')}</small></div><span>${em} ${tx}</span><b>${Math.round(d.daily.temperature_2m_max[i])}°</b><span class="muted">${Math.round(d.daily.temperature_2m_min[i])}° · ${d.daily.precipitation_probability_max[i]??0}% mưa</span></div>`);
+  });
+  $('updated').textContent='Cập nhật lúc '+new Date().toLocaleString('vi-VN');
+  $('status').textContent='✓ Đã cập nhật thời tiết thành công.';
+ }catch(e){$('status').textContent=e.message||'Có lỗi khi tải dữ liệu. Vui lòng thử lại.';}
+ finally{$('searchBtn').disabled=false;$('refreshBtn').disabled=false;}
+}
+async function searchCity(name){
+ $('place').value=name;
+ try{const p=await lookup(name);await loadWeather(p);}catch(e){$('status').textContent=e.message;}
+}
+$('searchBtn').addEventListener('click',()=>{const n=$('place').value.trim();if(!n){$('status').textContent='Vui lòng nhập tỉnh hoặc thành phố.';return;}searchCity(n);});
+$('place').addEventListener('keydown',e=>{if(e.key==='Enter')$('searchBtn').click();});
+$('refreshBtn').addEventListener('click',()=>{if(currentPlace)loadWeather(currentPlace);else searchCity($('place').value.trim()||'Cần Thơ');});
+// Đổi tọa độ GPS thành tên địa phương bằng OpenStreetMap Nominatim.
+async function reverseGeocode(lat, lon){
+ const url=new URL('https://nominatim.openstreetmap.org/reverse');
+ url.search=new URLSearchParams({
+  format:'jsonv2',lat:String(lat),lon:String(lon),
+  zoom:'18',addressdetails:'1','accept-language':'vi'
+ }).toString();
+ const response=await fetch(url,{headers:{'Accept':'application/json'}});
+ if(!response.ok)throw Error('Không tra được tên địa phương từ tọa độ GPS.');
+ const data=await response.json();
+ const a=data.address||{};
+ const ward=a.village||a.commune||a.suburb||a.neighbourhood||a.hamlet||a.quarter||'';
+ const district=a.county||a.city_district||a.state_district||a.municipality||'';
+ const province=a.state||a.province||'';
+ const country=a.country||'Việt Nam';
+ const parts=[ward,district,province,country].filter(Boolean);
+ const unique=parts.filter((v,i)=>parts.findIndex(x=>x.toLocaleLowerCase('vi')===v.toLocaleLowerCase('vi'))===i);
+ return unique.length?unique.join(', '):(data.display_name||'Chưa xác định được tên địa phương');
+}
+
+$('gpsBtn').addEventListener('click',async ()=>{
+ if(!navigator.geolocation){$('status').textContent='Trình duyệt này chưa hỗ trợ định vị.';return;}
+ $('gpsBtn').disabled=true;
+ $('status').textContent='Đang lấy tọa độ GPS và xác định xã/phường…';
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  const lat=pos.coords.latitude,lon=pos.coords.longitude;
+  const accuracy=Math.round(pos.coords.accuracy||0);
+  try{
+   const address=await reverseGeocode(lat,lon);
+   await loadWeather({lat,lon,name:address});
+   $('updated').textContent+=' · Sai số GPS khoảng '+accuracy+' m';
+  }catch(error){
+   await loadWeather({lat,lon,name:'Tọa độ GPS (chưa xác định được xã/phường)'});
+   $('status').textContent='Đã lấy được thời tiết, nhưng chưa tra được tên địa phương. '+(error.message||'');
+   $('updated').textContent+=' · Sai số GPS khoảng '+accuracy+' m';
+  }finally{$('gpsBtn').disabled=false;}
+ },()=>{
+  $('status').textContent='Không lấy được vị trí. Hãy bật GPS và cho phép trình duyệt truy cập vị trí.';
+  $('gpsBtn').disabled=false;
+ },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+});
+document.querySelectorAll('[data-city]').forEach(b=>b.addEventListener('click',()=>searchCity(b.dataset.city)));
+searchCity('Cần Thơ');
+</script>
+</body>
+</html>
