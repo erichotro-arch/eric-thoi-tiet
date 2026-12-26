@@ -233,6 +233,32 @@ async function geocode(name){
  throw new Error('Không tìm thấy địa điểm hoặc dịch vụ tìm kiếm đang lỗi. Thử tên thành phố/tỉnh khác.');
 }
 async function reverseGeocode(lat,lon){
+  const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon+'&zoom=18&addressdetails=1&accept-language=vi';
+  try{
+    const d=await fetchJson(url,12000);
+    const a=d.address||{};
+    const ward=a.quarter||a.suburb||a.neighbourhood||a.village||a.hamlet||'';
+    const district=a.city_district||a.county||a.district||'';
+    const city=a.city||a.town||a.municipality||'';
+    const province=a.state||a.state_district||'';
+    const parts=[ward,district,city,province]
+      .filter(Boolean)
+      .filter((v,i,arr)=>arr.indexOf(v)===i);
+    const label=parts.length?parts.join(', '):(d.display_name||'Vị trí hiện tại');
+    return {
+      name:ward||city||province||'Vị trí của tôi',
+      label:label,
+      lat:lat,
+      lon:lon
+    };
+  }catch(e){}
+  return {
+    name:'Vị trí của tôi',
+    label:'Vị trí hiện tại',
+    lat:lat,
+    lon:lon
+  };
+}
  const url='https://geocoding-api.open-meteo.com/v1/reverse?latitude='+lat+'&longitude='+lon+'&language=vi&format=json';
  try{const d=await fetchJson(url);const p=(d.results||[]).find(x=>x.country_code==='VN')||(d.results||[])[0];if(p)return {name:p.name,label:[p.name,p.admin1,'Việt Nam'].filter(Boolean).join(', '),lat,lon};}catch(e){}
  return {name:'Vị trí của tôi',label:'Vị trí hiện tại',lat,lon};
